@@ -114,6 +114,36 @@
             background: var(--c); color: var(--t, #fff); font: 1.45cqw 'Doldam', sans-serif; }
   .pick.go b { animation: pop .55s cubic-bezier(.3, 1.8, .5, 1) forwards; }
   @keyframes pop { from { scale: 0; } to { scale: 1; } }
+
+  /* 시작 페이지 왼쪽 위의 테마 버튼 : 평소에는 --z 만큼 기운 Mushroom ▾ 하나만 보이고, 나머지 셋은 그 뒤에 똑같이 포개져 숨어 있다.
+     마우스를 올리면 맥북 Dock 의 스택처럼 아래로 튕겨 나오며 부채꼴로 펼쳐진다. 왼쪽 끝을 축으로 --gap 만큼씩 내려가고 --a 만큼 기운다.
+     --spring, --swing : 용수철처럼 지나쳤다 돌아오는 움직임 (자리, 기울기. 기울기가 더 오래 출렁인다). linear() 를 모르는 예전 브라우저는 바로 앞줄의 곡선을 쓴다 */
+  #themeMenu { --w: 14cqw; --h: 3.1cqw; --gap: 3.05cqw; position: absolute; left: 3.6%; top: 10.6%; width: var(--w); height: var(--h); z-index: 3;
+               --z: -8deg;      /* 평소 버튼의 기울기 */
+               --spring: cubic-bezier(.3, 1.6, .5, 1); --swing: cubic-bezier(.3, 1.9, .5, 1); }
+  @supports (transition-timing-function: linear(0, 1)) {
+    #themeMenu { --spring: linear(0, 0.096, 0.324, 0.6, 0.857, 1.056, 1.18, 1.231, 1.223, 1.178, 1.115, 1.052, 1.0, 0.965, 0.948, 0.946, 0.954, 0.968, 0.983, 0.996, 1.006, 1.011, 1.013, 1.012, 1.009, 1.005, 1.002, 0.999, 0.998, 0.997, 0.997, 0.998, 0.999, 0.999, 1.0, 1.0, 1);
+                 --swing: linear(0, 0.124, 0.425, 0.787, 1.11, 1.327, 1.412, 1.379, 1.264, 1.115, 0.976, 0.877, 0.832, 0.837, 0.88, 0.941, 1.0, 1.045, 1.068, 1.069, 1.054, 1.029, 1.004, 0.984, 0.973, 0.971, 0.976, 0.986, 0.997, 1.005, 1.011, 1.012, 1.01, 1.007, 1.002, 0.998, 1); }
+  }
+  #themeMenu button { position: absolute; inset: 0; padding: 0; border: .15cqw solid #7a6252; border-radius: 2cqw; cursor: pointer;
+                      display: flex; align-items: center; justify-content: center; gap: .6cqw;
+                      background: #fffdf0; color: #4e3b2f; font: 1.75cqw/1 'Doldam', sans-serif;
+                      z-index: calc(4 - var(--i)); transform-origin: calc(var(--h) / 2) 50%;
+                      rotate: var(--z); translate: 0 calc((var(--h) - var(--w)) / 2 * sin(var(--z)));      /* 접혀 있을 때는 가운데를 축으로 기운 것처럼 보이게 자리를 맞춘다 */
+                      transition: translate .42s cubic-bezier(.5, 0, .3, 1.3), rotate .5s cubic-bezier(.5, 0, .3, 1.7), background .2s, color .2s;
+                      transition-delay: calc((3 - var(--i)) * .03s), calc((3 - var(--i)) * .03s), 0s, 0s; }          /* 접힐 때 : 셋이 먼저 들어오고 첫 버튼이 조금 뒤에 기운다 */
+  #themeMenu.open button { rotate: var(--a); translate: 0 calc(var(--i) * var(--gap));
+                           transition: translate .95s var(--spring), rotate 1.15s var(--swing), background .2s, color .2s;
+                           transition-delay: calc(var(--i) * .045s), calc(var(--i) * .045s), 0s, 0s; }               /* 펼칠 때 : 거의 한꺼번에 튕겨 나온다 */
+  #themeMenu:not(.open) button + button { opacity: 0; transition: translate .42s cubic-bezier(.5, 0, .3, 1), rotate .42s cubic-bezier(.5, 0, .3, 1), opacity 0s .45s; }      /* 나머지 셋은 첫 버튼 뒤로 다 들어간 다음 사라진다 */
+  #themeMenu button:hover, #themeMenu button:focus-visible { background: #5b4a3c; color: #fff3bb; outline: none; }
+  /* 펼쳐진 버튼 사이의 빈틈 : 마우스가 지나가도 접히지 않게 하는 투명한 부채꼴 */
+  #themeMenu.open::before { content: ''; position: absolute; left: -1.5cqw; top: -1.8cqw; width: calc(100% + 3cqw); height: 19.5cqw; clip-path: polygon(0 0, 100% 0, 100% 75%, 88% 100%, 0 70%); }
+  /* 아래로 펼쳐진다는 힌트 : 글자 옆의 삼각형. 까딱까딱 움직이고, 펼쳐지면 위를 본다 */
+  #themeMenu i { width: 1.05cqw; height: .8cqw; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); transition: rotate .3s; animation: nod 1.6s ease-in-out infinite; }
+  #themeMenu.open i { rotate: 180deg; animation: none; }
+  @keyframes nod { 0%, 55%, 100% { translate: 0 0; } 75% { translate: 0 .3cqw; } }
+  @media (prefers-reduced-motion: reduce) { #themeMenu button, #themeMenu.open button { transition: none; } #themeMenu i { animation: none; } }
 </style>
 </head>
 <body>
@@ -124,6 +154,13 @@
       <button class="pick" data-theme="1" aria-label="Building : 도로"  style="--x:34.2%; --y:68.3%; --w:24.3%; --r:-9.8deg; --pop:8%;  --c:#c4472b"><img src="img/factory.webp" alt=""><b>Let's spread!</b></button>
       <button class="pick" data-theme="2" aria-label="Space : 별자리"   style="--x:63%;   --y:66.5%; --w:23.4%; --r:9.4deg; --pop:12%; --c:#f2c230; --t:#4a2a10"><img src="img/space/star.webp" alt=""><b>Let's spread!</b></button>
       <button class="pick" data-theme="3" aria-label="Music : 소리"     style="--x:83%;   --y:47.5%; --w:27.5%; --r:11.2deg; --pop:-14%; --c:#4c1a3c"><img src="img/music/trumpet_icon.webp" alt=""><b>Let's spread!</b></button>
+      <!-- 테마 버튼 : --i 순서, --a 펼쳤을 때의 기울기 -->
+      <div id="themeMenu">
+        <button style="--i:0; --a:0deg">Mushroom<i></i></button>
+        <button style="--i:1; --a:5.5deg">Building</button>
+        <button style="--i:2; --a:14.5deg">Space</button>
+        <button style="--i:3; --a:26deg">Music</button>
+      </div>
     </div>
   </div>
   <canvas id="sky"></canvas>
@@ -1570,6 +1607,23 @@ picks.forEach((p, i) => {
       cover.classList.add('gone');
     }, 900);
   };
+});
+// 왼쪽 위의 테마 버튼 : 마우스를 올리면 펼쳐지고 벗어나면 접힌다. 누르면 그 테마의 그림을 누른 것과 같다
+// 손가락(터치)에는 '올리기'가 없으므로, 접혀 있을 때 처음 누르면 펼치기만 한다
+const themeMenu = document.querySelector('#themeMenu');
+const MENU_STAY = 220;       // 마우스가 벗어난 뒤 접히기까지(ms). 살짝 벗어났다 돌아와도 접히지 않게
+let menuTimer = 0, menuWasOpen = false;
+function openMenu(on) { clearTimeout(menuTimer); themeMenu.classList.toggle('open', on && !cover.classList.contains('busy')); }
+themeMenu.onpointerenter = e => { if (e.pointerType != 'touch') openMenu(true); };
+themeMenu.onpointerleave = e => { if (e.pointerType != 'touch') { clearTimeout(menuTimer); menuTimer = setTimeout(openMenu, MENU_STAY, false); } };
+themeMenu.onpointerdown = () => menuWasOpen = themeMenu.classList.contains('open');
+themeMenu.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) openMenu(true); });        // 키보드(Tab)로 와도 펼친다
+themeMenu.addEventListener('focusout', e => { if (!themeMenu.contains(e.relatedTarget) && !themeMenu.matches(':hover')) openMenu(false); });
+cover.addEventListener('pointerdown', e => { if (!themeMenu.contains(e.target)) openMenu(false); });            // 바깥을 누르면 접는다
+[...themeMenu.children].forEach((b, i) => b.onclick = e => {
+  if (e.pointerType == 'touch' && !menuWasOpen) return openMenu(true);
+  b.blur(); openMenu(false);
+  picks[i].click();
 });
 // 처음부터 첫 테마의 그리기 화면을 시작 페이지 뒤에 깔아 둔다 (테마별 제목 화면은 쓰지 않는다)
 pickItem(0, true);
